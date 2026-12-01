@@ -9,6 +9,77 @@ test.describe('list', () => {
     await editorPage.open();
   });
 
+  test('Tab moves past the editor with list text selected', async ({
+    page,
+    editorPage,
+  }) => {
+    const contents = [
+      { insert: 'list item' },
+      { insert: '\n', attributes: { list: 'ordered' } },
+    ];
+    await editorPage.setContents(contents);
+    await page.locator('#editor').evaluate((editor) => {
+      const button = document.createElement('button');
+      button.textContent = 'After editor';
+      editor.after(button);
+    });
+    await editorPage.setSelection(1, 0);
+    await page.keyboard.press('Shift+ArrowRight');
+    expect(await editorPage.getSelection()).toEqual({ index: 1, length: 1 });
+
+    await page.keyboard.press('Tab');
+    await expect(
+      page.getByRole('button', { name: 'After editor' }),
+    ).toBeFocused();
+    expect(await editorPage.getContents()).toEqual(contents);
+  });
+
+  test('Shift+Tab reaches the toolbar with list text selected', async ({
+    page,
+    editorPage,
+  }) => {
+    const firstItem = 'first item';
+    const contents = [
+      { insert: firstItem },
+      { insert: '\n', attributes: { list: 'bullet' } },
+      { insert: 'nested item' },
+      { insert: '\n', attributes: { list: 'bullet', indent: 1 } },
+    ];
+    await editorPage.setContents(contents);
+    const index = firstItem.length + 2;
+    await editorPage.setSelection(index, 0);
+    await page.keyboard.press('Shift+ArrowRight');
+    expect(await editorPage.getSelection()).toEqual({ index, length: 1 });
+
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.locator('button.ql-clean')).toBeFocused();
+    expect(await editorPage.getContents()).toEqual(contents);
+  });
+
+  test('Tab and Shift+Tab still indent and outdent at the start of a list item', async ({
+    page,
+    editorPage,
+  }) => {
+    const firstItem = 'first item';
+    const contents = [
+      { insert: firstItem },
+      { insert: '\n', attributes: { list: 'bullet' } },
+      { insert: 'second item' },
+      { insert: '\n', attributes: { list: 'bullet' } },
+    ];
+    await editorPage.setContents(contents);
+    await editorPage.setSelection(firstItem.length + 1, 0);
+
+    await page.keyboard.press('Tab');
+    expect(await editorPage.getContents()).toEqual([
+      ...contents.slice(0, -1),
+      { insert: '\n', attributes: { list: 'bullet', indent: 1 } },
+    ]);
+    await page.keyboard.press('Shift+Tab');
+    expect(await editorPage.getContents()).toEqual(contents);
+    await expect(editorPage.root).toBeFocused();
+  });
+
   for (const list of listTypes) {
     test.describe(`navigation with shortcuts ${list}`, () => {
       test('jump to line start', async ({ editorPage }) => {
