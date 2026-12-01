@@ -360,10 +360,10 @@ const defaultOptions: KeyboardOptions = {
     italic: makeFormatHandler('italic'),
     underline: makeFormatHandler('underline'),
     indent: {
-      // highlight tab or tab at beginning of list, indent or blockquote
       key: 'Tab',
       format: ['blockquote', 'indent', 'list'],
       handler(range, context) {
+        if (!context.collapsed && context.format.list) return true;
         if (context.collapsed && context.offset !== 0) return true;
         this.quill.format('indent', '+1', Quill.sources.USER);
         return false;
@@ -373,8 +373,8 @@ const defaultOptions: KeyboardOptions = {
       key: 'Tab',
       shiftKey: true,
       format: ['blockquote', 'indent', 'list'],
-      // highlight tab or tab at beginning of list, indent or blockquote
       handler(range, context) {
+        if (!context.collapsed && context.format.list) return true;
         if (context.collapsed && context.offset !== 0) return true;
         this.quill.format('indent', '-1', Quill.sources.USER);
         return false;
@@ -412,6 +412,8 @@ const defaultOptions: KeyboardOptions = {
       key: 'Tab',
       handler(range, context) {
         if (context.format.table) return true;
+        // Let the browser move focus without replacing selected list text.
+        if (!context.collapsed && context.format.list) return true;
         this.quill.history.cutoff();
         const delta = new Delta()
           .retain(range.index)
