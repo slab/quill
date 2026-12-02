@@ -65,9 +65,9 @@ const normalizeListItem = (doc: Document) => {
           : null;
     }
 
-    const ul = document.createElement('ul');
+    const ul = doc.createElement('ul');
     childListItems.forEach((listItem) => {
-      const li = document.createElement('li');
+      const li = doc.createElement('li');
       li.setAttribute('data-list', listItem.type);
       if (listItem.indent > 1) {
         li.setAttribute('class', `ql-indent-${listItem.indent - 1}`);

@@ -29,7 +29,7 @@ export async function getStaticProps({ params }) {
     markdown.replace(/\{\{site\.(\w+)\}\}/g, (...args) => {
       return env[args[1]];
     }),
-    { parseFrontmatter: true },
+    { parseFrontmatter: true, blockJS: false },
   );
   return {
     props: {

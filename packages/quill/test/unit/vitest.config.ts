@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import { resolve } from 'path';
+import { playwright } from '@vitest/browser-playwright';
 
 export default defineConfig({
   resolve: {
@@ -17,8 +18,15 @@ export default defineConfig({
     ],
     browser: {
       enabled: true,
-      provider: 'playwright',
-      name: process.env.BROWSER || 'chromium',
+      provider: playwright(),
+      instances: [
+        {
+          browser: (process.env.BROWSER || 'chromium') as
+            | 'chromium'
+            | 'firefox'
+            | 'webkit',
+        },
+      ],
     },
   },
 });

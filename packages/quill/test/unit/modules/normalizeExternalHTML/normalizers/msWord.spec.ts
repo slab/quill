@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import normalize from '../../../../../src/modules/normalizeExternalHTML/normalizers/msWord.js';
 
 describe('Microsoft Word', () => {
@@ -56,5 +56,22 @@ describe('Microsoft Word', () => {
         </ul>,
       ]
     `);
+  });
+
+  test('builds lists in the pasted document, not the live one', () => {
+    const html = `
+      <html xmlns:w="urn:schemas-microsoft-com:office:word">
+        <body>
+          <p style="mso-list: l0 level1 lfo1">item <img src="x.png"></p>
+        </body>
+      </html>
+      `;
+
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const createElement = vi.spyOn(document, 'createElement');
+    normalize(doc);
+    expect(createElement).not.toHaveBeenCalled();
+    createElement.mockRestore();
+    expect(doc.querySelector('ul > li > img')).not.toBeNull();
   });
 });
