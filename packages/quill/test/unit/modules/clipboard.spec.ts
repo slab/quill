@@ -231,6 +231,31 @@ describe('Clipboard', () => {
       expect(delta).toEqual(new Delta().insert('simple\ntext'));
     });
 
+    test('removes the unselected newline after a styled block', () => {
+      const clipboard = createClipboard([ColorStyle]);
+      const html =
+        '<div style="color: #123456">one</div><div style="color: #123456">two</div>';
+      expect(clipboard.convert({ html, text: 'one\ntwo' })).toEqual(
+        new Delta().insert('one\ntwo', { color: '#123456' }),
+      );
+    });
+
+    test('keeps selected newlines and block formats on styled lines', () => {
+      const clipboard = createClipboard([ColorStyle]);
+      expect(
+        clipboard.convert({
+          html: '<div style="color: #123456">two<br></div>',
+          text: 'two\n',
+        }),
+      ).toEqual(new Delta().insert('two\n', { color: '#123456' }));
+      expect(
+        clipboard.convert({
+          html: '<h1 style="color: #123456">two</h1>',
+          text: 'two',
+        }),
+      ).toEqual(new Delta().insert('two\n', { color: '#123456', header: 1 }));
+    });
+
     test('only text in html', () => {
       const delta = createClipboard().convert({ html: 'simple plain text' });
       expect(delta).toEqual(new Delta().insert('simple plain text'));

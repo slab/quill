@@ -110,12 +110,23 @@ class Clipboard extends Module<ClipboardOptions> {
       return new Delta().insert(text || '', formats);
     }
     const delta = this.convertHTML(html);
-    // Remove trailing newline
-    if (
-      deltaEndsWith(delta, '\n') &&
-      (delta.ops[delta.ops.length - 1].attributes == null || formats.table)
-    ) {
-      return delta.compose(new Delta().retain(delta.length() - 1).delete(1));
+    if (deltaEndsWith(delta, '\n')) {
+      const { attributes } = delta.ops[delta.ops.length - 1];
+      // Browsers can put inline styles on the entire copied block, including
+      // its closing newline, even when the selection ends inside that line.
+      if (
+        attributes == null ||
+        formats.table ||
+        (text &&
+          !/[\r\n]$/.test(text) &&
+          Object.keys(attributes).every(
+            (name) =>
+              this.quill.scroll.query(name, Scope.INLINE) &&
+              !this.quill.scroll.query(name, Scope.BLOCK),
+          ))
+      ) {
+        return delta.compose(new Delta().retain(delta.length() - 1).delete(1));
+      }
     }
     return delta;
   }
