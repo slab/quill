@@ -36,7 +36,7 @@ class Video extends BlockEmbed {
     return domNode.getAttribute('src');
   }
 
-  domNode: HTMLVideoElement;
+  domNode: HTMLIFrameElement;
 
   format(name: string, value: string) {
     if (ATTRIBUTES.indexOf(name) > -1) {
@@ -51,8 +51,14 @@ class Video extends BlockEmbed {
   }
 
   html() {
-    const { video } = this.value();
-    return `<a href="${video}">${video}</a>`;
+    const source = Video.value(this.domNode) ?? '';
+    const link = this.domNode.ownerDocument.createElement('a');
+    link.setAttribute(
+      'href',
+      source ? Video.sanitize(source) : Link.SANITIZED_URL,
+    );
+    link.textContent = source;
+    return link.outerHTML;
   }
 }
 
