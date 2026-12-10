@@ -36,7 +36,7 @@ class Video extends BlockEmbed {
     return domNode.getAttribute('src');
   }
 
-  declare domNode: HTMLIFrameElement;
+  domNode: HTMLIFrameElement;
 
   format(name: string, value: string) {
     if (ATTRIBUTES.indexOf(name) > -1) {
