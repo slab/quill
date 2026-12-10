@@ -26,9 +26,12 @@ class Formula extends Embed {
     return domNode.getAttribute('data-value');
   }
 
+  declare domNode: HTMLSpanElement;
+
   html() {
-    const { formula } = this.value();
-    return `<span>${formula}</span>`;
+    const span = this.domNode.ownerDocument.createElement('span');
+    span.textContent = Formula.value(this.domNode) ?? '';
+    return span.outerHTML;
   }
 }
 
