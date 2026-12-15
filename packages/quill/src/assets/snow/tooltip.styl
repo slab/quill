@@ -51,3 +51,23 @@ tooltipMargin = 8px
     content: "Enter formula:"
   .ql-tooltip[data-mode=video]::before
     content: "Enter video:"
+
+@media (max-width: 420px)
+  .ql-snow .ql-tooltip:not(.ql-hidden)
+    display: flex
+    align-items: center
+    flex-wrap: wrap
+    width: max-content
+    max-width: 100%
+    &::before
+      flex-basis: 100%
+    input[type=text], a.ql-preview
+      flex: 1
+      min-width: 0
+    a.ql-preview
+      max-width: none
+      white-space: normal
+      overflow-wrap: anywhere
+      // Keep the controls reachable even with a very long URL.
+      max-height: 3 * 26px
+      overflow-y: auto
