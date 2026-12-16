@@ -7,6 +7,17 @@
   .ql-formats
     margin-right: 15px
 
+  button.ql-active
+    position: relative
+    &::after
+      content: ''
+      position: absolute
+      bottom: 0
+      left: inputPaddingWidth
+      right: inputPaddingWidth
+      border-bottom: 2px solid currentColor
+      pointer-events: none
+
   .ql-picker-label
     border: 1px solid transparent
   .ql-picker-options
