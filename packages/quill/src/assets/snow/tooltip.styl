@@ -26,22 +26,30 @@ tooltipMargin = 8px
       overflow-x: hidden
       text-overflow: ellipsis
       vertical-align: top
-    a.ql-action::after
+    button
+      background: none
+      border: none
+      color: activeColor
+      cursor: pointer
+      font: inherit
+      margin: 0
+      padding: 0
+    button.ql-action::after
       border-right: 1px solid borderColor
       content: 'Edit'
       margin-left: tooltipMargin*2
       padding-right: tooltipMargin
-    a.ql-remove::before
+    button.ql-remove::before
       content: 'Remove'
       margin-left: tooltipMargin
-    a
+    a, button
       line-height: 26px
   .ql-tooltip.ql-editing
-    a.ql-preview, a.ql-remove
+    a.ql-preview, button.ql-remove
       display: none
     input[type=text]
       display: inline-block
-    a.ql-action::after
+    button.ql-action::after
       border-right: 0px
       content: 'Save'
       padding-right: 0px

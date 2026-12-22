@@ -21,17 +21,37 @@ class SnowTooltip extends BaseTooltip {
   static TEMPLATE = [
     '<a class="ql-preview" rel="noopener noreferrer" target="_blank" href="about:blank"></a>',
     '<input type="text" data-formula="e=mc^2" data-link="https://quilljs.com" data-video="Embed URL">',
-    '<a class="ql-action"></a>',
-    '<a class="ql-remove"></a>',
+    '<button type="button" class="ql-action"></button>',
+    '<button type="button" class="ql-remove"></button>',
   ].join('');
 
-  preview = this.root.querySelector('a.ql-preview');
+  preview = this.root.querySelector<HTMLAnchorElement>('a.ql-preview');
 
   listen() {
     super.listen();
+    // Handle Tab before the editor inserts a tab character.
+    this.quill.root.addEventListener(
+      'keydown',
+      (event) => {
+        if (
+          event.key === 'Tab' &&
+          !event.shiftKey &&
+          !event.altKey &&
+          !event.ctrlKey &&
+          !event.metaKey &&
+          !event.defaultPrevented &&
+          !event.isComposing &&
+          this.preview?.getClientRects().length
+        ) {
+          event.preventDefault();
+          this.preview.focus();
+        }
+      },
+      true,
+    );
     // @ts-expect-error Fix me later
     this.root
-      .querySelector('a.ql-action')
+      .querySelector('button.ql-action')
       .addEventListener('click', (event) => {
         if (this.root.classList.contains('ql-editing')) {
           this.save();
@@ -43,7 +63,7 @@ class SnowTooltip extends BaseTooltip {
       });
     // @ts-expect-error Fix me later
     this.root
-      .querySelector('a.ql-remove')
+      .querySelector('button.ql-remove')
       .addEventListener('click', (event) => {
         if (this.linkRange != null) {
           const range = this.linkRange;
