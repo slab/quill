@@ -38,8 +38,8 @@ Instantiate a new Quill object with a css selector for the div that should becom
 
 <!-- Create the toolbar container -->
 <div id="toolbar">
-  <button class="ql-bold">Bold</button>
-  <button class="ql-italic">Italic</button>
+  <button class="ql-bold" aria-label="Bold">Bold</button>
+  <button class="ql-italic" aria-label="Italic">Italic</button>
 </div>
 
 <!-- Create the editor container -->
@@ -56,6 +56,9 @@ Instantiate a new Quill object with a css selector for the div that should becom
 <script>
   const quill = new Quill("#editor", {
     theme: "snow",
+    modules: {
+      toolbar: "#toolbar",
+    },
   });
 </script>
 ```
