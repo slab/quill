@@ -145,6 +145,57 @@ test.describe('list', () => {
     });
   }
 
+  test('mixed-direction list items reserve space on their own start side', async ({
+    editorPage,
+  }) => {
+    await editorPage.root.evaluate((editor) => {
+      editor.style.fontSize = '16px';
+    });
+    await editorPage.setContents([
+      { insert: 'Item one' },
+      { insert: '\n', attributes: { list: 'ordered' } },
+      { insert: 'البند الثاني' },
+      {
+        insert: '\n',
+        attributes: { list: 'ordered', direction: 'rtl', align: 'right' },
+      },
+      { insert: 'Item three' },
+      { insert: '\n', attributes: { list: 'ordered', indent: 1 } },
+      { insert: 'البند الرابع' },
+      {
+        insert: '\n',
+        attributes: {
+          list: 'ordered',
+          direction: 'rtl',
+          align: 'right',
+          indent: 1,
+        },
+      },
+    ]);
+
+    const insets = await editorPage.root
+      .locator('ol > li')
+      .evaluateAll((items) => {
+        return items.map((item) => {
+          const list = item.parentElement!.getBoundingClientRect();
+          const bounds = item.getBoundingClientRect();
+          const { paddingLeft, paddingRight } = getComputedStyle(item);
+          return [
+            bounds.left + parseFloat(paddingLeft) - list.left,
+            list.right - bounds.right + parseFloat(paddingRight),
+          ];
+        });
+      });
+
+    expect(await editorPage.root.locator('ol').count()).toBe(1);
+    expect(insets).toEqual([
+      [48, 0],
+      [0, 48],
+      [96, 0],
+      [0, 96],
+    ]);
+  });
+
   test('checklist is checkable', async ({ editorPage, page }) => {
     await editorPage.setContents([
       { insert: 'item 1' },
