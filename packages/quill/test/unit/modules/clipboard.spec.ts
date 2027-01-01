@@ -17,6 +17,7 @@ import {
 } from '../../../src/formats/table.js';
 import Video from '../../../src/formats/video.js';
 import { createRegistry } from '../__helpers__/factory.js';
+import { ClassAttributor, Scope } from 'parchment';
 import type { RegistryDefinition } from 'parchment';
 import {
   DirectionAttribute,
@@ -522,6 +523,41 @@ describe('Clipboard', () => {
 
       expect(createClipboard().convert({ html })).toEqual(
         new Delta().insert('Test'),
+      );
+    });
+
+    test('imports hyphenated font names from classes', () => {
+      const font = new ClassAttributor('font', 'ql-font', {
+        scope: Scope.INLINE,
+        whitelist: ['bitcount', 'bitcount-prop-single'],
+      });
+      const html =
+        '<span class="ql-font-bitcount-prop-single">A</span>' +
+        '<span class="ql-font-bitcount">B</span>' +
+        '<span class="ql-font-not-allowed">C</span>';
+      expect(createClipboard([font]).convert({ html })).toEqual(
+        new Delta()
+          .insert('A', { font: 'bitcount-prop-single' })
+          .insert('B', { font: 'bitcount' })
+          .insert('C'),
+      );
+    });
+
+    test('keeps more specific class keys under the font prefix', () => {
+      const clipboard = createClipboard([
+        new ClassAttributor('font', 'ql-font'),
+        new ClassAttributor('variant', 'ql-font-alt'),
+      ]);
+      const html = '<span class="ql-font-alt-blue">A</span>';
+      expect(clipboard.convert({ html })).toEqual(
+        new Delta().insert('A', { variant: 'blue' }),
+      );
+    });
+
+    test('does not interpret extra suffixes on indent classes', () => {
+      const html = '<p class="ql-indent-3-other">A</p>';
+      expect(createClipboard().convert({ html })).toEqual(
+        new Delta().insert('A'),
       );
     });
 

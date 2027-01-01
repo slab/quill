@@ -425,7 +425,17 @@ function createMatchAlias(format: string) {
 
 function matchAttributor(node: HTMLElement, delta: Delta, scroll: ScrollBlot) {
   const attributes = Attributor.keys(node);
-  const classes = ClassAttributor.keys(node);
+  const font = scroll.query('font', Scope.ATTRIBUTE);
+  const classes = ClassAttributor.keys(node).map((key) => {
+    // Parchment strips only the last part of a hyphenated font name.
+    if (font instanceof ClassAttributor && key.startsWith(`${font.keyName}-`)) {
+      const attr = scroll.query(key, Scope.ATTRIBUTE);
+      if (!(attr instanceof ClassAttributor) || attr.keyName !== key) {
+        return font.keyName;
+      }
+    }
+    return key;
+  });
   const styles = StyleAttributor.keys(node);
   const formats: Record<string, string | undefined> = {};
   attributes
