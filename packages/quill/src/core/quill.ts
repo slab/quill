@@ -12,7 +12,7 @@ import type Uploader from '../modules/uploader.js';
 import Editor from './editor.js';
 import Emitter from './emitter.js';
 import type { EmitterSource } from './emitter.js';
-import instances from './instances.js';
+import instances, { register } from './instances.js';
 import logger from './logger.js';
 import type { DebugLevel } from './logger.js';
 import Module from './module.js';
@@ -208,7 +208,7 @@ class Quill {
     const html = this.container.innerHTML.trim();
     this.container.classList.add('ql-container');
     this.container.innerHTML = '';
-    instances.set(this.container, this);
+    register(this.container, this);
     this.root = this.addContainer('ql-editor');
     this.root.classList.add('ql-blank');
     this.emitter = new Emitter();
