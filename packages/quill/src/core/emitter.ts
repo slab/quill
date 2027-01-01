@@ -1,5 +1,5 @@
 import { EventEmitter } from 'eventemitter3';
-import instances from './instances.js';
+import instances, { getContainers } from './instances.js';
 import logger from './logger.js';
 
 const debug = logger('quill:events');
@@ -7,7 +7,7 @@ const EVENTS = ['selectionchange', 'mousedown', 'mouseup', 'click'];
 
 EVENTS.forEach((eventName) => {
   document.addEventListener(eventName, (...args) => {
-    Array.from(document.querySelectorAll('.ql-container')).forEach((node) => {
+    getContainers().forEach((node) => {
       const quill = instances.get(node);
       if (quill && quill.emitter) {
         quill.emitter.handleDOM(...args);

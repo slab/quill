@@ -35,4 +35,24 @@ describe('emitter', () => {
     document.body.click();
     expect(calls).toEqual(2);
   });
+
+  test('uses a snapshot in document order when listeners move editors', () => {
+    const last = new Quill(document.createElement('div'));
+    const first = new Quill(document.createElement('div'));
+    const added = new Quill(document.createElement('div'));
+    document.body.append(first.container, last.container);
+
+    const calls: string[] = [];
+    first.emitter.listenDOM('click', document.body, () => {
+      calls.push('first');
+      last.container.replaceWith(added.container);
+    });
+    last.emitter.listenDOM('click', document.body, () => calls.push('last'));
+    added.emitter.listenDOM('click', document.body, () => calls.push('added'));
+
+    document.body.click();
+    expect(calls).toEqual(['first', 'last']);
+    document.body.click();
+    expect(calls).toEqual(['first', 'last', 'first', 'added']);
+  });
 });
